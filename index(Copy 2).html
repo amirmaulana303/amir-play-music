@@ -1,0 +1,1192 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061729">
+<title>AMIR PLAY MUSIC</title>
+
+<style>
+:root{
+ --bg:#061729;
+ --panel:#102b43;
+ --panel2:#173d58;
+ --blue:#26c6da;
+ --cyan:#80deea;
+ --text:#eefaff;
+ --muted:#9bb8ca;
+ --gold:#ffd166;
+ --red:#ff6b7a;
+ --green:#61d9a0;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:
+ radial-gradient(ellipse at 50% -10%,#26799a 0%,transparent 48%),
+ radial-gradient(ellipse at top,#174b6c,var(--bg) 68%);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ padding-bottom:105px;
+}
+header{
+ padding:17px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+ border-bottom:1px solid #ffffff25;
+ background:rgba(5,22,39,.65);
+ backdrop-filter:blur(14px);
+ position:sticky;
+ top:0;
+ z-index:20;
+}
+.logo{
+ font-size:20px;
+ font-weight:900;
+ color:var(--cyan);
+ text-shadow:0 0 15px #26c6da88;
+}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+button{
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ border:1px solid rgba(190,245,255,.8);
+ border-radius:15px;
+ padding:11px 15px;
+ color:#f2fdff;
+ font-weight:800;
+ letter-spacing:.25px;
+ cursor:pointer;
+ background:
+ linear-gradient(135deg,rgba(255,255,255,.4),rgba(80,220,255,.12) 28%,rgba(0,105,170,.55) 65%,rgba(160,245,255,.28)),
+ linear-gradient(120deg,#087eae,#16c6df 55%,#1763ae);
+ box-shadow:inset 0 2px 3px #ffffffaa,inset 0 -5px 12px #00235566,0 5px 15px #00beff35;
+ backdrop-filter:blur(12px);
+ transition:.2s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.13)}
+button:active{transform:scale(.96)}
+button.secondary{
+ background:linear-gradient(145deg,#dceeff33,#0f416ee0);
+ border-color:#aae1ff88;
+}
+button.danger{
+ background:linear-gradient(135deg,#ffb8ca,#e65b83 48%,#8d2854);
+ border-color:#ffc5d5;
+}
+button.gold{
+ color:#49300b;
+ background:linear-gradient(135deg,#fff5c7,#f5ca66 40%,#a96c20);
+ border-color:#fff0ae;
+}
+button.activeBtn{border-color:var(--gold);color:var(--gold)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+nav button{padding:9px 11px;font-size:12px}
+main{max-width:1050px;margin:auto;padding:16px}
+.page{display:none}
+.page.active{display:block}
+.panel{
+ background:linear-gradient(145deg,rgba(19,57,83,.96),rgba(8,31,51,.97));
+ border:1px solid #a9eaff25;
+ border-radius:20px;
+ padding:18px;
+ margin:14px 0;
+ box-shadow:0 12px 35px #0004,inset 0 1px 0 #ffffff12;
+}
+h1,h2,h3{margin-top:0}
+.muted{color:var(--muted);font-size:13px}
+label{font-size:13px;color:var(--cyan)}
+input,select,textarea{
+ width:100%;
+ padding:12px;
+ border-radius:11px;
+ border:1px solid #426b86;
+ background:#081f32;
+ color:white;
+ margin:7px 0 13px;
+ outline:none;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--cyan);
+ box-shadow:0 0 0 3px #26c6da22;
+}
+input[type=range]{accent-color:var(--cyan)}
+input[type=file]{font-size:12px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:12px;
+}
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+.tag{
+ display:inline-block;
+ padding:5px 10px;
+ border-radius:20px;
+ background:#174e61;
+ color:var(--cyan);
+ font-size:11px;
+ font-weight:bold;
+}
+.premium{background:#66501c;color:#ffe08a}
+.price{font-size:27px;font-weight:900;color:var(--gold)}
+.hidden{display:none!important}
+.notice{
+ padding:12px;
+ border-radius:11px;
+ background:#173e54;
+ color:#c9f5ff;
+ font-size:13px;
+ margin:10px 0;
+ border:1px solid #80deea22;
+}
+hr{border:0;border-top:1px solid #ffffff20;margin:17px 0}
+
+/* MUSIC */
+.player{text-align:center}
+.cover{
+ width:100%;
+ max-width:330px;
+ height:230px;
+ margin:0 auto 17px;
+ border-radius:22px;
+ display:grid;
+ place-items:center;
+ font-size:85px;
+ background:
+ radial-gradient(circle at 30% 20%,#a9f5ff88,transparent 30%),
+ linear-gradient(145deg,#123d60,#087f9b,#071c37);
+ border:1px solid #a9eaff66;
+ box-shadow:inset 0 2px 15px #ffffff33,0 10px 30px #0005;
+}
+.playerControls{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:10px;
+ margin:15px 0;
+ flex-wrap:wrap;
+}
+.playerControls button{
+ width:48px;height:48px;
+ padding:0;border-radius:50%;
+ font-size:17px;
+}
+.playerControls button.mainPlay{
+ width:60px;height:60px;
+ font-size:22px;
+}
+#progress{width:100%;accent-color:var(--cyan)}
+#volume{width:115px;accent-color:var(--cyan)}
+.song{
+ padding:12px;
+ background:linear-gradient(120deg,#173e58,#102e48);
+ border:1px solid #ffffff16;
+ border-radius:15px;
+ margin:9px 0;
+}
+.song.playing{
+ border-color:var(--cyan);
+ box-shadow:0 0 15px #26c6da25;
+}
+.songCover{
+ width:53px;height:53px;
+ flex-shrink:0;
+ border-radius:12px;
+ display:grid;
+ place-items:center;
+ font-size:27px;
+ background:linear-gradient(145deg,#1d6a87,#102b50);
+ border:1px solid #ffffff30;
+}
+.songInfo{flex:1;min-width:100px}
+.songInfo b{display:block;overflow-wrap:anywhere}
+.songInfo small{color:var(--muted)}
+.songActions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.songActions button{padding:8px 10px;font-size:12px}
+.heart{color:#ff8ca8!important}
+.sectionTitle{margin-bottom:12px}
+.empty{
+ text-align:center;
+ color:var(--muted);
+ padding:22px 10px;
+ font-size:13px;
+}
+.mini{
+ position:fixed;
+ bottom:0;left:0;right:0;
+ background:rgba(5,24,42,.96);
+ border-top:1px solid #80deea55;
+ padding:10px 15px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:9px;
+ z-index:30;
+ backdrop-filter:blur(16px);
+ box-shadow:0 -5px 25px #0004;
+}
+.miniTitle{min-width:0;flex:1}
+.miniTitle b{
+ display:block;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+.miniTitle small{color:var(--muted)}
+.mini button{
+ width:42px;height:42px;
+ padding:0;border-radius:50%;
+ flex-shrink:0;
+}
+footer{text-align:center;color:var(--muted);padding:25px}
+a{color:var(--cyan)}
+@media(max-width:650px){
+ header{align-items:flex-start}
+ nav{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+ nav button{font-size:10px;padding:9px 4px}
+ main{padding:9px}
+ .panel{padding:14px}
+ .logo{font-size:18px}
+ .cover{height:200px}
+ .songActions{width:100%;margin-top:8px}
+ .songActions button{flex:1}
+ .mini{padding:9px}
+ .miniTitle b{font-size:12px}
+ .miniTitle small{font-size:10px}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">🌊 AMIR PLAY MUSIC</div>
+ <nav>
+  <button class="secondary" onclick="page('home')">Beranda</button>
+  <button class="secondary" onclick="page('library')">Musik</button>
+  <button class="secondary" onclick="page('playlists')">Playlist</button>
+  <button class="secondary" onclick="page('premium')">Premium</button>
+  <button class="secondary" onclick="page('account')">Akun</button>
+  <button class="secondary hidden" id="adminNav" onclick="page('admin')">Admin</button>
+  <button class="secondary" id="loginNav" onclick="page('auth')">Login</button>
+  <button class="danger hidden" id="logoutNav" onclick="logout()">Keluar</button>
+ </nav>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+ <div class="panel">
+  <span class="tag">OCEAN FANTASY EDITION</span>
+  <h1>Musik menemani setiap perjalanan.</h1>
+  <p class="muted">Nikmati musik favoritmu di AMIR PLAY MUSIC.</p>
+  <button onclick="page('library')">▶ Mulai Mendengarkan</button>
+  <button class="gold" onclick="page('premium')">✦ Lihat Premium</button>
+ </div>
+
+ <div class="grid">
+  <div class="panel">
+   <h3>❤️ Lagu Favorit</h3>
+   <div class="price" id="homeFavCount">0</div>
+   <button class="secondary" onclick="showFavorites()">Lihat Favorit</button>
+  </div>
+  <div class="panel">
+   <h3>🎧 Playlist Saya</h3>
+   <div class="price" id="homePlaylistCount">0</div>
+   <button class="secondary" onclick="page('playlists')">Buka Playlist</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>🎵 Baru Diputar</h2>
+  <div id="homeHistory"></div>
+ </div>
+
+ <div class="panel">
+  <h2>🌙 Background Music</h2>
+  <p class="muted">Browser yang mendukung Media Session dapat menampilkan kontrol media di notifikasi dan layar kunci.</p>
+  <button onclick="playSong(0)">▶ Coba Putar Musik</button>
+ </div>
+</section>
+
+<section id="library" class="page">
+ <div class="panel player">
+  <span class="tag">NOW PLAYING</span>
+  <div class="cover" id="cover">🌙</div>
+  <h2 id="nowTitle">Pilih lagu</h2>
+  <p class="muted" id="nowArtist">AMIR PLAY MUSIC</p>
+  <div class="row muted">
+   <span id="currentTime">0:00</span>
+   <span id="duration">0:00</span>
+  </div>
+  <input id="progress" type="range" min="0" max="100" value="0">
+
+  <div class="playerControls">
+   <button class="secondary" id="shuffleBtn" onclick="toggleShuffle()">🔀</button>
+   <button class="secondary" onclick="previousSong()">⏮</button>
+   <button class="mainPlay" onclick="togglePlay()" id="playBtn">▶</button>
+   <button class="secondary" onclick="nextSong()">⏭</button>
+   <button class="secondary" id="repeatBtn" onclick="toggleRepeat()">🔁</button>
+  </div>
+
+  <div class="row" style="justify-content:center">
+   <span>🔉</span>
+   <input id="volume" type="range" min="0" max="1" step=".05" value=".8">
+   <span>🔊</span>
+  </div>
+  <div class="row" style="justify-content:center;gap:8px">
+   <button class="secondary" onclick="toggleFavorite(currentIndex)">❤️ Favorit</button>
+   <button class="secondary" onclick="addQueue(currentIndex)">＋ Antrean</button>
+  </div>
+  <p class="muted">Pemutaran latar belakang bergantung pada dukungan browser dan perangkat.</p>
+ </div>
+
+ <div class="panel">
+  <div class="row">
+   <h2 class="sectionTitle">🎵 Perpustakaan Musik</h2>
+   <span class="tag" id="songCount">3 lagu</span>
+  </div>
+
+  <input id="search" placeholder="🔎 Cari judul, artis, atau album..." oninput="renderSongs()">
+
+  <div class="grid">
+   <div>
+    <label>Kategori musik</label>
+    <select id="categoryFilter" onchange="renderSongs()">
+     <option value="all">Semua kategori</option>
+     <option value="Chill">Chill</option>
+     <option value="Electronic">Electronic</option>
+     <option value="Ambient">Ambient</option>
+    </select>
+   </div>
+   <div>
+    <label>Filter daftar</label>
+    <select id="listFilter" onchange="renderSongs()">
+     <option value="all">Semua lagu</option>
+     <option value="favorites">Favorit saya</option>
+    </select>
+   </div>
+  </div>
+  <div id="songList"></div>
+ </div>
+
+ <div class="panel">
+  <div class="row">
+   <h2>📋 Antrean Lagu</h2>
+   <button class="danger" onclick="clearQueue()">Kosongkan</button>
+  </div>
+  <div id="queueList"></div>
+ </div>
+</section>
+
+<section id="playlists" class="page">
+ <div class="panel">
+  <h2>🎼 Playlist Pribadi</h2>
+  <p class="muted">Buat kumpulan lagu sesuai suasana hatimu.</p>
+  <label>Nama playlist baru</label>
+  <input id="playlistName" maxlength="35" placeholder="Contoh: Musik Santai">
+  <button onclick="createPlaylist()">＋ Buat Playlist</button>
+  <hr>
+  <div id="playlistList"></div>
+ </div>
+ <div class="panel">
+  <div class="row">
+   <h2 id="selectedPlaylistTitle">Isi Playlist</h2>
+   <button class="secondary" onclick="selectedPlaylist=null;renderPlaylists()">Kembali</button>
+  </div>
+  <div id="playlistSongs" class="empty">Pilih playlist untuk melihat lagunya.</div>
+ </div>
+ <div class="panel">
+  <h2>🕘 Riwayat Pemutaran</h2>
+  <div id="historyList"></div>
+  <button class="danger" onclick="clearHistory()">Hapus Riwayat</button>
+ </div>
+</section>
+
+<section id="premium" class="page">
+ <div class="panel">
+  <span class="tag premium">✦ AMIR PREMIUM</span>
+  <h1>Upgrade pengalaman musikmu.</h1>
+  <p class="muted">Pilih paket Premium. Pembayaran manual dan harus dikonfirmasi admin.</p>
+  <div id="packages" class="grid"></div>
+ </div>
+
+ <div class="panel">
+  <h3>FREE vs PREMIUM</h3>
+  <div class="grid">
+   <div>
+    <h3>FREE</h3>
+    <span class="tag">Gratis</span>
+    <p>• Pemutar musik dasar</p>
+    <p>• Pencarian lagu</p>
+    <p>• Playlist pribadi</p>
+    <p>• Favorit dan riwayat</p>
+   </div>
+   <div>
+    <h3>PREMIUM</h3>
+    <span class="tag premium">Premium</span>
+    <p>• Semua fitur Free</p>
+    <p>• Tanpa iklan jika diaktifkan</p>
+    <p>• Playlist tanpa batas</p>
+    <p>• Tema eksklusif</p>
+   </div>
+  </div>
+  <p class="muted">Pembatasan fitur Free/Premium masih berupa rancangan demo.</p>
+ </div>
+
+ <div class="panel">
+  <h3>Pengajuan Premium Saya</h3>
+  <div id="myOrders" class="muted">Login untuk melihat pengajuan.</div>
+ </div>
+</section>
+
+<section id="auth" class="page">
+ <div class="panel" style="max-width:440px;margin:25px auto">
+  <h2 id="authTitle">Buat Akun</h2>
+  <p class="muted">Username dan password, tanpa email.</p>
+  <label>Username</label>
+  <input id="username" placeholder="Username" maxlength="24">
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Password">
+  <button id="authSubmit" onclick="register()" style="width:100%">Daftar</button>
+  <p class="muted" id="authSwitch">
+   Sudah punya akun?
+   <a href="#" onclick="toggleAuth();return false">Login</a>
+  </p>
+  <div class="notice">Admin demo: <b>admin</b> / <b>admin123</b></div>
+ </div>
+</section>
+
+<section id="checkout" class="page">
+ <div class="panel" style="max-width:550px;margin:auto">
+  <h2>Konfirmasi Pembelian</h2>
+  <div id="checkoutInfo"></div>
+  <label>Nama pengirim</label>
+  <input id="payer" placeholder="Nama pengirim">
+  <label>Metode pembayaran</label>
+  <select id="method">
+   <option>DANA</option>
+   <option>QRIS</option>
+  </select>
+  <label>Nomor referensi / catatan</label>
+  <input id="reference" placeholder="Opsional">
+  <label>Bukti pembayaran</label>
+  <input id="proof" type="file" accept="image/*">
+  <div class="notice">Premium belum aktif sebelum pembayaran disetujui admin.</div>
+  <button onclick="submitOrder()" style="width:100%">Kirim Pengajuan</button>
+  <button class="secondary" onclick="page('premium')" style="width:100%;margin-top:8px">Batal</button>
+ </div>
+</section>
+
+<section id="account" class="page">
+ <div class="panel">
+  <h2>👤 Akun Saya</h2>
+  <div id="accountInfo">Silakan login.</div>
+ </div>
+</section>
+
+<section id="admin" class="page">
+ <div class="panel">
+  <h1>⚙️ Admin Dashboard</h1>
+  <span class="tag premium">ADMIN PREMIUM PERMANEN</span>
+  <div class="grid" style="margin-top:15px">
+   <div class="song">👥<br><b id="adminUserCount">0</b><br><small>Pengguna</small></div>
+   <div class="song">💳<br><b id="adminOrderCount">0</b><br><small>Pengajuan</small></div>
+   <div class="song">🎵<br><b id="adminPackageCount">0</b><br><small>Paket</small></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>Pengaturan Paket</h2>
+  <label>Nama paket</label>
+  <input id="pkgName" placeholder="Premium 30 Hari">
+  <div class="grid">
+   <div>
+    <label>Harga</label>
+    <input id="pkgPrice" type="number" min="0" placeholder="15000">
+   </div>
+   <div>
+    <label>Durasi hari</label>
+    <input id="pkgDays" type="number" min="1" placeholder="30">
+   </div>
+   <div>
+    <label>Diskon persen</label>
+    <input id="pkgDiscount" type="number" min="0" max="100" value="0">
+   </div>
+  </div>
+  <label>Status</label>
+  <select id="pkgEnabled">
+   <option value="yes">Aktif</option>
+   <option value="no">Nonaktif</option>
+  </select>
+  <button onclick="savePackage()">Simpan Paket</button>
+  <div id="packageAdmin"></div>
+ </div>
+
+ <div class="panel">
+  <h2>Pengajuan Pembayaran</h2>
+  <div id="adminOrders"></div>
+ </div>
+
+ <div class="panel">
+  <h2>Kelola Pengguna</h2>
+  <label>Username</label>
+  <input id="targetUser" placeholder="Username">
+  <label>Durasi Premium (hari)</label>
+  <input id="grantDays" type="number" min="1" value="30">
+  <label>Aksi</label>
+  <select id="userAction">
+   <option value="grant">Berikan Premium</option>
+   <option value="revoke">Cabut Premium</option>
+  </select>
+  <button onclick="manageUser()">Jalankan</button>
+  <div id="usersList"></div>
+ </div>
+</section>
+</main>
+
+<div class="mini">
+ <div class="miniTitle">
+  <b id="miniTitle">AMIR PLAY MUSIC</b>
+  <small id="miniArtist">Pilih lagu untuk diputar</small>
+ </div>
+ <button class="secondary" onclick="previousSong()">⏮</button>
+ <button onclick="togglePlay()" id="miniPlay">▶</button>
+ <button class="secondary" onclick="nextSong()">⏭</button>
+</div>
+
+<audio id="audio" preload="metadata" playsinline></audio>
+<footer>© 2026 AMIR PLAY MUSIC • Ocean Fantasy</footer>
+
+<script>
+const KEY="amir_music_demo_v2";
+const MUSIC_KEY="amir_music_features_v1";
+
+let db=JSON.parse(localStorage.getItem(KEY)||"null")||{
+ users:[{username:"admin",password:"admin123",role:"admin",premiumUntil:0}],
+ packages:[
+  {id:1,name:"Premium 7 Hari",price:5000,days:7,discount:0,enabled:true},
+  {id:2,name:"Premium 30 Hari",price:15000,days:30,discount:10,enabled:true},
+  {id:3,name:"Premium 90 Hari",price:35000,days:90,discount:0,enabled:true}
+ ],
+ orders:[]
+};
+
+const songs=[
+ {title:"SoundHelix Song 1",artist:"SoundHelix • Demo",album:"Ocean Collection",cover:"🌊",category:"Chill",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"},
+ {title:"SoundHelix Song 2",artist:"SoundHelix • Demo",album:"Ocean Collection",cover:"🌌",category:"Electronic",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"},
+ {title:"SoundHelix Song 3",artist:"SoundHelix • Demo",album:"Ocean Collection",cover:"🌙",category:"Ambient",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"}
+];
+
+let music=JSON.parse(localStorage.getItem(MUSIC_KEY)||"null")||{
+ favorites:[],
+ playlists:[],
+ queue:[],
+ history:[]
+};
+
+let current=null;
+let selectedPackage=null;
+let registerMode=true;
+let index=0;
+let currentIndex=-1;
+let shuffle=false;
+let repeat=false;
+let selectedPlaylist=null;
+let favoritesOnly=false;
+
+const audio=document.getElementById("audio");
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+}
+function saveMusic(){
+ localStorage.setItem(MUSIC_KEY,JSON.stringify(music));
+}
+function money(n){
+ return "Rp"+Number(n).toLocaleString("id-ID");
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function getUser(){
+ return db.users.find(u=>u.username===current);
+}
+function isPremium(u){
+ return u&&(u.role==="admin"||u.premiumUntil>Date.now());
+}
+function validSong(i){
+ return Number.isInteger(i)&&i>=0&&i<songs.length;
+}
+function page(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+
+ if(id==="library"){
+  renderSongs();renderQueue();
+ }
+ if(id==="playlists")renderPlaylists();
+ if(id==="premium"){renderPackages();renderMyOrders()}
+ if(id==="account")renderAccount();
+ if(id==="admin")renderAdmin();
+ if(id==="home")renderHome();
+}
+function updateNav(){
+ let u=getUser();
+ document.getElementById("loginNav").classList.toggle("hidden",!!u);
+ document.getElementById("logoutNav").classList.toggle("hidden",!u);
+ document.getElementById("adminNav").classList.toggle("hidden",!u||u.role!=="admin");
+}
+function toggleAuth(){
+ registerMode=!registerMode;
+ document.getElementById("authTitle").textContent=registerMode?"Buat Akun":"Login";
+ document.getElementById("authSubmit").textContent=registerMode?"Daftar":"Login";
+ document.getElementById("authSubmit").onclick=registerMode?register:login;
+ document.getElementById("authSwitch").innerHTML=registerMode
+ ?'Sudah punya akun? <a href="#" onclick="toggleAuth();return false">Login</a>'
+ :'Belum punya akun? <a href="#" onclick="toggleAuth();return false">Daftar</a>';
+}
+function register(){
+ let username=document.getElementById("username").value.trim().toLowerCase();
+ let password=document.getElementById("password").value;
+ if(!/^[a-z0-9_]{3,24}$/.test(username))
+  return alert("Username 3-24 karakter, huruf/angka/_ saja.");
+ if(password.length<6)return alert("Password minimal 6 karakter.");
+ if(db.users.some(u=>u.username===username))return alert("Username sudah digunakan.");
+ db.users.push({username,password,role:"user",premiumUntil:0});
+ save();current=username;updateNav();page("account");
+}
+function login(){
+ let username=document.getElementById("username").value.trim().toLowerCase();
+ let password=document.getElementById("password").value;
+ if(!db.users.some(u=>u.username===username&&u.password===password))
+  return alert("Username atau password salah.");
+ current=username;updateNav();page("account");
+}
+function logout(){
+ current=null;updateNav();page("home");
+}
+
+/* ===== MUSIC LIBRARY ===== */
+function isFavorite(i){
+ return music.favorites.includes(i);
+}
+function toggleFavorite(i){
+ if(!validSong(i))return;
+ if(isFavorite(i)){
+  music.favorites=music.favorites.filter(x=>x!==i);
+ }else{
+  music.favorites.push(i);
+ }
+ saveMusic();
+ renderSongs();renderHome();
+ if(document.getElementById("playlists").classList.contains("active"))renderPlaylists();
+}
+function showFavorites(){
+ favoritesOnly=true;
+ page("library");
+ document.getElementById("listFilter").value="favorites";
+ renderSongs();
+}
+function renderSongs(){
+ let q=(document.getElementById("search")?.value||"").toLowerCase();
+ let category=document.getElementById("categoryFilter")?.value||"all";
+ let filter=document.getElementById("listFilter")?.value||"all";
+ let filtered=songs.map((s,i)=>({s,i})).filter(({s,i})=>{
+  let match=(s.title+" "+s.artist+" "+s.album).toLowerCase().includes(q);
+  let cat=category==="all"||s.category===category;
+  let fav=filter!=="favorites"||isFavorite(i);
+  return match&&cat&&fav;
+ });
+ document.getElementById("songCount").textContent=filtered.length+" lagu";
+ document.getElementById("songList").innerHTML=filtered.map(({s,i})=>`
+  <div class="song ${i===index?'playing':''}">
+   <div class="row">
+    <div class="row" style="flex:1;justify-content:flex-start;flex-wrap:nowrap">
+     <div class="songCover">${s.cover}</div>
+     <div class="songInfo">
+      <b>${esc(s.title)}</b>
+      <small>${esc(s.artist)}</small><br>
+      <span class="tag">${esc(s.category)}</span>
+     </div>
+    </div>
+    <div class="songActions">
+     <button class="secondary ${isFavorite(i)?'heart':''}" onclick="toggleFavorite(${i})">${isFavorite(i)?"♥":"♡"}</button>
+     <button class="secondary" onclick="addQueue(${i})">＋</button>
+     <button onclick="playSong(${i})">${i===index&&!audio.paused?"Ⅱ":"▶"}</button>
+    </div>
+   </div>
+  </div>
+ `).join("")||'<div class="empty">Lagu tidak ditemukan.</div>';
+}
+function playSong(i){
+ if(!validSong(i))return;
+ index=i;currentIndex=i;
+ let s=songs[index];
+ audio.src=s.url;
+ audio.load();
+ audio.play().then(()=>{
+  updateNowPlaying(s);
+  addHistory(i);
+  updateButtons();
+  updateMediaSession();
+  renderSongs();
+  renderQueue();
+ }).catch(()=>{
+  updateNowPlaying(s);
+  updateButtons();
+  alert("Musik belum dapat diputar. Periksa koneksi internet lalu coba lagi.");
+ });
+}
+function updateNowPlaying(s){
+ document.getElementById("nowTitle").textContent=s.title;
+ document.getElementById("nowArtist").textContent=s.artist+" • "+s.album;
+ document.getElementById("cover").textContent=s.cover;
+ document.getElementById("miniTitle").textContent=s.title;
+ document.getElementById("miniArtist").textContent=s.artist;
+}
+function togglePlay(){
+ if(!audio.src)return playSong(index);
+ if(audio.paused){
+  audio.play().then(()=>{updateButtons();updateMediaSession()})
+   .catch(()=>alert("Musik tidak dapat diputar."));
+ }else{
+  audio.pause();updateButtons();
+ }
+}
+function nextSong(){
+ if(music.queue.length){
+  let next=music.queue.shift();
+  saveMusic();renderQueue();playSong(next);return;
+ }
+ if(shuffle){
+  let n=index;
+  while(songs.length>1&&n===index)n=Math.floor(Math.random()*songs.length);
+  playSong(n);
+ }else{
+  playSong((index+1)%songs.length);
+ }
+}
+function previousSong(){
+ if(audio.currentTime>3){audio.currentTime=0;return}
+ playSong((index-1+songs.length)%songs.length);
+}
+function toggleShuffle(){
+ shuffle=!shuffle;
+ document.getElementById("shuffleBtn").classList.toggle("activeBtn",shuffle);
+}
+function toggleRepeat(){
+ repeat=!repeat;
+ document.getElementById("repeatBtn").classList.toggle("activeBtn",repeat);
+ audio.loop=repeat;
+}
+function updateButtons(){
+ let playing=!audio.paused;
+ document.getElementById("playBtn").textContent=playing?"Ⅱ":"▶";
+ document.getElementById("miniPlay").textContent=playing?"Ⅱ":"▶";
+}
+function fmt(t){
+ if(!Number.isFinite(t))return"0:00";
+ return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+}
+audio.addEventListener("play",updateButtons);
+audio.addEventListener("pause",updateButtons);
+audio.addEventListener("ended",()=>{
+ if(!repeat)nextSong();
+});
+audio.addEventListener("loadedmetadata",()=>{
+ document.getElementById("duration").textContent=fmt(audio.duration);
+});
+audio.addEventListener("timeupdate",()=>{
+ if(!audio.duration)return;
+ document.getElementById("progress").value=audio.currentTime/audio.duration*100;
+ document.getElementById("currentTime").textContent=fmt(audio.currentTime);
+});
+document.getElementById("progress").addEventListener("input",e=>{
+ if(audio.duration)audio.currentTime=Number(e.target.value)/100*audio.duration;
+});
+document.getElementById("volume").addEventListener("input",e=>{
+ audio.volume=Number(e.target.value);
+});
+audio.volume=.8;
+
+/* ===== QUEUE ===== */
+function addQueue(i){
+ if(!validSong(i))return;
+ music.queue.push(i);
+ saveMusic();renderQueue();
+ alert("Lagu ditambahkan ke antrean.");
+}
+function removeQueue(position){
+ music.queue.splice(position,1);
+ saveMusic();renderQueue();
+}
+function clearQueue(){
+ if(!music.queue.length)return;
+ if(!confirm("Kosongkan semua antrean lagu?"))return;
+ music.queue=[];saveMusic();renderQueue();
+}
+function renderQueue(){
+ let box=document.getElementById("queueList");
+ if(!box)return;
+ box.innerHTML=music.queue.length?music.queue.map((i,pos)=>{
+  let s=songs[i];
+  if(!s)return"";
+  return `<div class="song">
+   <div class="row">
+    <div class="row" style="justify-content:flex-start">
+     <div class="songCover">${s.cover}</div>
+     <div><b>${esc(s.title)}</b><br><small>${esc(s.artist)}</small></div>
+    </div>
+    <div class="songActions">
+     <button onclick="playQueueItem(${pos})">▶</button>
+     <button class="danger" onclick="removeQueue(${pos})">Hapus</button>
+    </div>
+   </div>
+  </div>`;
+ }).join(""):'<div class="empty">Antrean masih kosong. Tambahkan lagu dari daftar musik.</div>';
+}
+function playQueueItem(pos){
+ let i=music.queue.splice(pos,1)[0];
+ saveMusic();renderQueue();playSong(i);
+}
+
+/* ===== HISTORY ===== */
+function addHistory(i){
+ music.history=music.history.filter(x=>x!==i);
+ music.history.unshift(i);
+ music.history=music.history.slice(0,20);
+ saveMusic();renderHistory();renderHome();
+}
+function renderHistory(){
+ let html=music.history.map(i=>{
+  let s=songs[i];if(!s)return"";
+  return `<div class="song">
+   <div class="row">
+    <div class="row" style="justify-content:flex-start">
+     <div class="songCover">${s.cover}</div>
+     <div><b>${esc(s.title)}</b><br><small>${esc(s.artist)}</small></div>
+    </div>
+    <button onclick="playSong(${i})">▶ Putar</button>
+   </div>
+  </div>`;
+ }).join("");
+ document.getElementById("historyList").innerHTML=html||'<div class="empty">Belum ada riwayat pemutaran.</div>';
+}
+function clearHistory(){
+ if(!confirm("Hapus seluruh riwayat pemutaran?"))return;
+ music.history=[];saveMusic();renderHistory();renderHome();
+}
+
+/* ===== PLAYLIST ===== */
+function createPlaylist(){
+ let name=document.getElementById("playlistName").value.trim();
+ if(!name)return alert("Masukkan nama playlist.");
+ if(music.playlists.some(p=>p.name.toLowerCase()===name.toLowerCase()))
+  return alert("Nama playlist sudah digunakan.");
+ let p={id:Date.now(),name,songs:[]};
+ music.playlists.push(p);
+ document.getElementById("playlistName").value="";
+ selectedPlaylist=p.id;
+ saveMusic();renderPlaylists();
+}
+function renderPlaylists(){
+ let box=document.getElementById("playlistList");
+ box.innerHTML=music.playlists.length?music.playlists.map(p=>`
+  <div class="song">
+   <div class="row">
+    <div>
+     <b>🎼 ${esc(p.name)}</b><br>
+     <small>${p.songs.length} lagu</small>
+    </div>
+    <div class="songActions">
+     <button onclick="openPlaylist(${p.id})">Buka</button>
+     <button class="danger" onclick="deletePlaylist(${p.id})">Hapus</button>
+    </div>
+   </div>
+  </div>
+ `).join(""):'<div class="empty">Belum ada playlist. Buat playlist pertamamu.</div>';
+ renderPlaylistSongs();
+ renderHistory();
+}
+function openPlaylist(id){
+ selectedPlaylist=id;
+ renderPlaylistSongs();
+}
+function renderPlaylistSongs(){
+ let p=music.playlists.find(x=>x.id===selectedPlaylist);
+ let box=document.getElementById("playlistSongs");
+ document.getElementById("selectedPlaylistTitle").textContent=p?p.name:"Isi Playlist";
+ if(!p){
+  box.innerHTML='<div class="empty">Pilih playlist untuk melihat lagunya.</div>';
+  return;
+ }
+ box.innerHTML=p.songs.length?p.songs.map(i=>{
+  let s=songs[i];if(!s)return"";
+  return `<div class="song">
+   <div class="row">
+    <div class="row" style="justify-content:flex-start">
+     <div class="songCover">${s.cover}</div>
+     <div><b>${esc(s.title)}</b><br><small>${esc(s.artist)}</small></div>
+    </div>
+    <div class="songActions">
+     <button onclick="playSong(${i})">▶</button>
+     <button class="danger" onclick="removeFromPlaylist(${p.id},${i})">Hapus</button>
+    </div>
+   </div>
+  </div>`;
+ }).join(""):'<div class="empty">Playlist ini belum memiliki lagu.</div>';
+}
+function addToPlaylist(i){
+ if(!music.playlists.length){
+  page("playlists");
+  return alert("Buat playlist terlebih dahulu.");
+ }
+ let options=music.playlists.map((p,n)=>(n+1)+". "+p.name).join("\n");
+ let answer=prompt("Pilih nomor playlist:\n"+options);
+ if(answer===null)return;
+ let p=music.playlists[Number(answer)-1];
+ if(!p)return alert("Pilihan playlist tidak valid.");
+ if(p.songs.includes(i))return alert("Lagu sudah ada di playlist.");
+ p.songs.push(i);saveMusic();renderPlaylists();
+ alert("Lagu ditambahkan ke playlist.");
+}
+function removeFromPlaylist(id,i){
+ let p=music.playlists.find(x=>x.id===id);
+ if(!p)return;
+ p.songs=p.songs.filter(x=>x!==i);
+ saveMusic();renderPlaylists();
+}
+function deletePlaylist(id){
+ if(!confirm("Hapus playlist ini?"))return;
+ music.playlists=music.playlists.filter(p=>p.id!==id);
+ if(selectedPlaylist===id)selectedPlaylist=null;
+ saveMusic();renderPlaylists();
+}
+
+/* ===== MEDIA SESSION ===== */
+function updateMediaSession(){
+ if(!("mediaSession" in navigator))return;
+ let s=songs[index];
+ try{
+  if("MediaMetadata" in window){
+   navigator.mediaSession.metadata=new MediaMetadata({
+    title:s.title,artist:s.artist,album:s.album
+   });
+  }
+  navigator.mediaSession.setActionHandler("play",()=>audio.play());
+  navigator.mediaSession.setActionHandler("pause",()=>audio.pause());
+  navigator.mediaSession.setActionHandler("previoustrack",previousSong);
+  navigator.mediaSession.setActionHandler("nexttrack",nextSong);
+  navigator.mediaSession.setActionHandler("seekbackward",()=>{
+   audio.currentTime=Math.max(0,audio.currentTime-10);
+  });
+  navigator.mediaSession.setActionHandler("seekforward",()=>{
+   audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);
+  });
+  navigator.mediaSession.playbackState=audio.paused?"paused":"playing";
+ }catch(e){}
+}
+audio.addEventListener("play",()=>{
+ if("mediaSession" in navigator)navigator.mediaSession.playbackState="playing";
+});
+audio.addEventListener("pause",()=>{
+ if("mediaSession" in navigator)navigator.mediaSession.playbackState="paused";
+});
+
+/* ===== HOME ===== */
+function renderHome(){
+ document.getElementById("homeFavCount").textContent=music.favorites.length;
+ document.getElementById("homePlaylistCount").textContent=music.playlists.length;
+ let box=document.getElementById("homeHistory");
+ box.innerHTML=music.history.slice(0,3).map(i=>{
+  let s=songs[i];if(!s)return"";
+  return `<div class="song">
+   <div class="row">
+    <div><b>${s.cover} ${esc(s.title)}</b><br><small>${esc(s.artist)}</small></div>
+    <button onclick="playSong(${i})">▶</button>
+   </div>
+  </div>`;
+ }).join("")||'<div class="empty">Lagu yang diputar akan muncul di sini.</div>';
+}
+
+/* ===== PREMIUM ===== */
+function renderPackages(){
+ document.getElementById("packages").innerHTML=
+ db.packages.filter(p=>p.enabled).map(p=>{
+  let price=Math.round(p.price*(100-p.discount)/100);
+  return `<div class="panel">
+   <span class="tag premium">PREMIUM</span>
+   <h2>${esc(p.name)}</h2>
+   <div class="price">${money(price)}</div>
+   ${p.discount?`<small><s>${money(p.price)}</s> • Diskon ${p.discount}%</small>`:""}
+   <p class="muted">${p.days} hari</p>
+   <button onclick="buy(${p.id})" style="width:100%">Pilih Paket</button>
+  </div>`;
+ }).join("")||"Belum ada paket aktif.";
+}
+function buy(id){
+ if(!current){page("auth");return alert("Login terlebih dahulu.")}
+ if(getUser().role==="admin")return alert("Admin mendapatkan Premium permanen gratis.");
+ selectedPackage=db.packages.find(p=>p.id===id);
+ if(!selectedPackage||!selectedPackage.enabled)return alert("Paket tidak tersedia.");
+ let p=selectedPackage;
+ let price=Math.round(p.price*(100-p.discount)/100);
+ document.getElementById("checkoutInfo").innerHTML=`
+  <h3>${esc(p.name)}</h3>
+  <p>${p.days} hari</p>
+  <p>Harga normal: ${money(p.price)}</p>
+  <p>Diskon: ${p.discount}%</p>
+  <h2 class="price">${money(price)}</h2>`;
+ page("checkout");
+}
+function submitOrder(){
+ if(!current||!selectedPackage)return;
+ let payer=document.getElementById("payer").value.trim();
+ let file=document.getElementById("proof").files[0];
+ if(!payer||!file)return alert("Isi nama pengirim dan pilih bukti pembayaran.");
+ if(file.size>5*1024*1024)return alert("Bukti maksimal 5 MB.");
+ if(!file.type.startsWith("image/"))return alert("Bukti pembayaran harus berupa gambar.");
+ db.orders.push({
+  id:Date.now(),username:current,packageId:selectedPackage.id,
+  packageName:selectedPackage.name,days:selectedPackage.days,
+  amount:Math.round(selectedPackage.price*(100-selectedPackage.discount)/100),
+  payer,method:document.getElementById("method").value,
+  reference:document.getElementById("reference").value,
+  status:"Menunggu konfirmasi",proofName:file.name,
+  date:new Date().toISOString()
+ });
+ save();selectedPackage=null;
+ document.getElementById("proof").value="";
+ alert("Pengajuan tersimpan di demo. Tunggu admin.");
+ page("premium");
+}
+function renderMyOrders(){
+ let mine=db.orders.filter(o=>o.username===current);
+ document.getElementById("myOrders").innerHTML=
+ !current?"Login untuk melihat pengajuan."
+ :mine.length?mine.map(o=>`
+  <div class="song">${esc(o.packageName)} — ${money(o.amount)}<br>${esc(o.status)}</div>
+ `).join(""):"Belum ada pengajuan.";
+}
+function renderAccount(){
+ let u=getUser(),box=document.getElementById("accountInfo");
+ if(!u){box.textContent="Silakan login.";return;}
+ box.innerHTML=`
+  <h2>${esc(u.username)}</h2>
+  <span class="tag ${isPremium(u)?"premium":""}">
+   ${u.role==="admin"?"ADMIN • PREMIUM PERMANEN":isPremium(u)?"PREMIUM":"FREE"}
+  </span><hr>
+  ${u.role==="admin"?"Premium admin gratis permanen."
+   :isPremium(u)?"Premium aktif sampai "+new Date(u.premiumUntil).toLocaleString("id-ID")
+   :"Kamu menggunakan versi Gratis."}
+  <hr><button onclick="page('premium')">Lihat Premium</button>`;
+}
+
+/* ===== ADMIN ===== */
+function savePackage(){
+ if(!getUser()||getUser().role!=="admin")return alert("Akses admin diperlukan.");
+ let name=document.getElementById("pkgName").value.trim();
+ let price=Number(document.getElementById("pkgPrice").value);
+ let days=Number(document.getElementById("pkgDays").value);
+ let discount=Number(document.getElementById("pkgDiscount").value);
+ if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(days)||days<1||
+ !Number.isFinite(discount)||discount<0||discount>100)
+  return alert("Periksa data paket.");
+ db.packages.push({
+  id:Date.now(),name,price,days,discount,
+  enabled:document.getElementById("pkgEnabled").value==="yes"
+ });
+ save();renderAdmin();alert("Paket ditambahkan.");
+}
+function renderAdmin(){
+ if(!getUser()||getUser().role!=="admin")return page("home");
+ document.getElementById("adminUserCount").textContent=db.users.length;
+ document.getElementById("adminOrderCount").textContent=db.orders.length;
+ document.getElementById("adminPackageCount").textContent=db.packages.length;
+ document.getElementById("packageAdmin").innerHTML="<hr>"+db.packages.map(p=>`
+  <div class="song">
+   <div class="row">
+    <b>${esc(p.name)}</b>
+    <button class="danger" onclick="deletePackage(${p.id})">Hapus</button>
+   </div>
+   ${money(p.price)} • ${p.days} hari • Diskon ${p.discount}% • ${p.enabled?"Aktif":"Nonaktif"}
+  </div>`).join("");
+ document.getElementById("adminOrders").innerHTML=db.orders.length?
+ db.orders.map(o=>`
+  <div class="song">
+   <b>${esc(o.username)}</b> — ${esc(o.packageName)}<br>
+   ${money(o.amount)} • ${esc(o.method)}<br>
+   Pengirim: ${esc(o.payer)}<br>
+   Nama file bukti: ${esc(o.proofName)}<br>
+   Status: <b>${esc(o.status)}</b><br>
+   ${o.status==="Menunggu konfirmasi"?`
+    <button onclick="approve(${o.id})">Terima</button>
+    <button class="danger" onclick="reject(${o.id})">Tolak</button>`:""}
+  </div>`).join(""):"Belum ada pengajuan.";
+ document.getElementById("usersList").innerHTML="<hr>"+db.users.map(u=>`
+  <div class="song">${esc(u.username)} —
+   ${u.role==="admin"?"Admin / Premium permanen":isPremium(u)?"Premium":"Free"}
+  </div>`).join("");
+}
+function approve(id){
+ if(!getUser()||getUser().role!=="admin")return alert("Akses admin diperlukan.");
+ let o=db.orders.find(x=>x.id===id);
+ if(!o||o.status!=="Menunggu konfirmasi")return;
+ let u=db.users.find(x=>x.username===o.username);
+ if(!u)return alert("Akun tidak ditemukan.");
+ u.premiumUntil=Math.max(Date.now(),u.premiumUntil||0)+o.days*86400000;
+ o.status="Disetujui";save();renderAdmin();
+ alert("Premium aktif.");
+}
+function reject(id){
+ if(!getUser()||getUser().role!=="admin")return alert("Akses admin diperlukan.");
+ let o=db.orders.find(x=>x.id===id);
+ if(!o)return;
+ o.status="Ditolak";save();renderAdmin();
+}
+function manageUser(){
+ if(!getUser()||getUser().role!=="admin")return alert("Akses admin diperlukan.");
+ let name=document.getElementById("targetUser").value.trim().toLowerCase();
+ let u=db.users.find(x=>x.username===name);
+ let days=Number(document.getElementById("grantDays").value);
+ if(!u)return alert("Pengguna tidak ditemukan.");
+ if(u.role==="admin")return alert("Premium admin permanen tidak dapat dicabut.");
+ if(document.getElementById("userAction").value==="grant"){
+  if(!Number.isInteger(days)||days<1)return alert("Durasi minimal 1 hari.");
+  u.premiumUntil=Math.max(Date.now(),u.premiumUntil||0)+days*86400000;
+ }else{u.premiumUntil=0}
+ save();renderAdmin();alert("Pengguna diperbarui.");
+}
+function deletePackage(id){
+ if(!getUser()||getUser().role!=="admin")return alert("Akses admin diperlukan.");
+ if(!confirm("Hapus paket?"))return;
+ db.packages=db.packages.filter(p=>p.id!==id);
+ save();renderAdmin();
+}
+
+/* ===== START ===== */
+updateNav();
+renderPackages();
+renderSongs();
+renderQueue();
+renderHistory();
+renderHome();
+renderPlaylists();
+updateButtons();
+</script>
+</body>
+</html>
